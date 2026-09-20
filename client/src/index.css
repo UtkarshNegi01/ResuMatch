@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+html{
+    scroll-behavior: smooth;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden; /* 🔥 FIX DOUBLE SCROLL */
+  height: 100%;
+}
+
+/* ── Talent Scan design tokens: paper, ink, red pen ── */
+@theme {
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Hanken Grotesk", system-ui, sans-serif;
+  --color-paper: #f6f1e7;
+  --color-paper-deep: #ece5d6;
+  --color-ink: #1c1917;
+  --color-ink-soft: #57534e;
+  --color-pen: #b42a18;
+  --color-pen-dark: #8f1f10;
+  --color-rule: #d9d0bd;
+}
+
+body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); }
+
+::selection { background: #f3c9c1; color: #1c1917; }
+:focus-visible { outline: 2px solid var(--color-pen); outline-offset: 3px; border-radius: 2px; }
+
+/* Red-pen strokes draw themselves once on load */
+@keyframes pen-draw { to { stroke-dashoffset: 0; } }
+@keyframes pen-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.pen-stroke { stroke-dasharray: var(--len, 300); stroke-dashoffset: var(--len, 300); animation: pen-draw 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: var(--d, 0ms); }
+.pen-note { opacity: 0; animation: pen-fade 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: var(--d, 0ms); }
+@media (prefers-reduced-motion: reduce) {
+  .pen-stroke { animation: none; stroke-dashoffset: 0; }
+  .pen-note { animation: none; opacity: 1; }
+  html { scroll-behavior: auto; }
+}

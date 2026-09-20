@@ -1,0 +1,5 @@
+.env
+python-api/.env
+__pycache__/
+*.pyc
+temp_uploads/

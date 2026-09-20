@@ -1,0 +1,22 @@
+# Secrets: never commit these
+.env
+*.env.local
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Python
+__pycache__/
+*.pyc
+python-api/temp_uploads/
+
+# Files users upload hold real people's resumes
+server/uploads/
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+.claude/
