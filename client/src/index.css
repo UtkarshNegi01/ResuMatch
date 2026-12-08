@@ -10,7 +10,7 @@ html, body {
   height: 100%;
 }
 
-/* ── Talent Scan design tokens: paper, ink, red pen ── */
+/* ── ResuMatch design tokens: paper, ink, red pen ── */
 @theme {
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-sans: "Hanken Grotesk", system-ui, sans-serif;

@@ -33,13 +33,13 @@ const Developer = () => {
           >
             <FaArrowLeft size={12} aria-hidden="true" /> Back
           </button>
-          <span className="font-display text-xl font-bold tracking-tight">Talent Scan</span>
+          <span className="font-display text-xl font-bold tracking-tight">ResuMatch</span>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-6 py-16 lg:py-24">
         <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] max-w-3xl text-balance">
-          The team behind Talent Scan.
+          The team behind ResuMatch.
         </h1>
         <p className="text-ink-soft text-lg mt-5 max-w-xl leading-relaxed">
           Four developers who built the resume scanner, the scoring engine and the editor.

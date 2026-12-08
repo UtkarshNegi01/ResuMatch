@@ -1,6 +1,6 @@
-# Talent Scan – AI Resume Analyzer
+# ResuMatch – AI Resume Analyzer
 
-Talent Scan checks a resume against a job description the way an applicant tracking system (ATS) would. You upload a PDF resume and paste the job description. You get an ATS match score, the skills you already show, the skills you are missing, and interview questions to practise.
+ResuMatch checks a resume against a job description the way an applicant tracking system (ATS) would. You upload a PDF resume and paste the job description. You get an ATS match score, the skills you already show, the skills you are missing, and interview questions to practise.
 
 ---
 
@@ -171,3 +171,9 @@ Open http://localhost:5173.
 - Rahul Kumar
 - Tanishk Goswami
 - Tanishk Negi
+
+---
+
+## License
+
+ResuMatch is released under the [MIT License](LICENSE).

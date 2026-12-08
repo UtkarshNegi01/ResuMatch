@@ -49,7 +49,7 @@ const AuthShell = ({ title, subtitle, children, footer }) => (
   <div className="min-h-screen bg-paper text-ink grid lg:grid-cols-[1fr_1.1fr]">
     {/* Margin-note panel */}
     <aside className="hidden lg:flex flex-col justify-between bg-ink text-paper p-14">
-      <Link to="/" className="font-display text-2xl font-bold tracking-tight">Talent Scan</Link>
+      <Link to="/" className="font-display text-2xl font-bold tracking-tight">ResuMatch</Link>
       <div>
         <p className="font-display text-4xl font-bold leading-[1.1] text-balance max-w-md">
           Know what the recruiter&apos;s software sees before you apply.

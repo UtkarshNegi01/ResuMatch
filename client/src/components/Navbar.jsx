@@ -44,7 +44,7 @@ const Navbar = () => {
 
         {/* Logo */}
         <Link to="/" className="font-display text-xl font-bold tracking-tight text-ink">
-          Talent Scan
+          ResuMatch
         </Link>
 
         {/* Desktop */}

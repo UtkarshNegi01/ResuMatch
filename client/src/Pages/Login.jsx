@@ -54,7 +54,7 @@ const Login = () => {
       subtitle="Log in to see your scans and run a new one."
       footer={
         <>
-          New to Talent Scan?{" "}
+          New to ResuMatch?{" "}
           <Link to="/register" className="font-semibold text-pen hover:text-pen-dark underline underline-offset-4">
             Create an account
           </Link>

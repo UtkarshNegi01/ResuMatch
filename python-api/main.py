@@ -36,7 +36,7 @@ MAX_PDF_BYTES = 5 * 1024 * 1024
 #  App Setup
 # ─────────────────────────────────────────────
 app = FastAPI(
-    title="AI Resume Analyzer API",
+    title="ResuMatch API",
     description="Analyzes resumes against job descriptions using Sentence Transformers + Groq AI",
     version="3.0.0"
 )
@@ -89,7 +89,7 @@ def root():
     """
     return {
         "status": "running",
-        "message": "AI Resume Analyzer API is live!",
+        "message": "ResuMatch API is live!",
         "version": "3.0.0",
         "docs": "Visit /docs for full API documentation"
     }

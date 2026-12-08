@@ -104,7 +104,7 @@ const LandingPage = () => {
       {/* NAV */}
       <header className="sticky top-0 z-50 bg-paper/95 border-b border-rule">
         <nav className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between" aria-label="Main">
-          <a href="/" className="font-display text-xl font-bold tracking-tight">Talent Scan</a>
+          <a href="/" className="font-display text-xl font-bold tracking-tight">ResuMatch</a>
           <div className="flex items-center gap-6 sm:gap-8 text-[15px] font-medium">
             <a href="#how" className="hidden sm:inline text-ink-soft hover:text-ink">How it works</a>
             <a href="#team" className="hidden sm:inline text-ink-soft hover:text-ink">Team</a>
@@ -127,7 +127,7 @@ const LandingPage = () => {
               See your resume the way the ATS does.
             </h1>
             <p className="mt-6 text-lg text-ink-soft max-w-[34rem] leading-relaxed">
-              Upload your resume and the job description. Talent Scan scores the match, marks the skills you are missing, and tells you what to fix before you apply.
+              Upload your resume and the job description. ResuMatch scores the match, marks the skills you are missing, and tells you what to fix before you apply.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
               <button
@@ -212,7 +212,7 @@ const LandingPage = () => {
 
       <footer className="border-t border-rule">
         <div className="max-w-6xl mx-auto px-6 py-8 flex flex-wrap justify-between gap-3 text-sm text-ink-soft">
-          <p>© 2026 Talent Scan</p>
+          <p>© 2026 ResuMatch</p>
           <button onClick={() => navigate("/developer")} className="hover:text-ink underline underline-offset-4 decoration-rule">
             About the developers
           </button>
