@@ -2,7 +2,7 @@
 Pure text parsing for the resume analyser: skills, sections and contact details.
 
 Nothing in here loads a model, so it imports instantly and the tests can run without
-spaCy, Sentence Transformers or a Groq key. m17.py wires these functions to the models.
+spaCy, the embedding model or a Groq key. m17.py wires these functions to the models.
 """
 
 import re

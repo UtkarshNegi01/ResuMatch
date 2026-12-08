@@ -1,0 +1,52 @@
+# Render Blueprint: creates the Express server and the Python API on Render's free plan.
+# Render dashboard -> New -> Blueprint -> pick this repo. The front end goes on Vercel
+# (client/vercel.json).
+
+envVarGroups:
+  - name: resumatch-shared
+    envVars:
+      # Shared secret: the Python API only answers requests that carry it.
+      - key: INTERNAL_API_KEY
+        generateValue: true
+
+services:
+  - type: web
+    name: resumatch-api
+    runtime: docker
+    plan: free
+    dockerContext: ./python-api
+    dockerfilePath: ./python-api/Dockerfile
+    healthCheckPath: /
+    buildFilter:
+      paths: ["python-api/**"]
+    envVars:
+      - fromGroup: resumatch-shared
+      # Optional: without it interview questions are generic. https://console.groq.com/keys
+      - key: GROQ_API_KEY
+        sync: false
+
+  - type: web
+    name: resumatch-server
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - fromGroup: resumatch-shared
+      - key: NODE_ENV
+        value: production
+      # Requests pass through Vercel's proxy and then Render's, so the visitor's IP is two hops back.
+      - key: TRUST_PROXY
+        value: "2"
+      - key: JWT_SECRET
+        generateValue: true
+      # MongoDB Atlas connection string.
+      - key: MONGO_URL
+        sync: false
+      # The Vercel site, e.g. https://resumatch.vercel.app (no trailing slash).
+      - key: CLIENT_BASE_URL
+        sync: false
+      # The resumatch-api service's URL, e.g. https://resumatch-api.onrender.com
+      - key: PYTHON_API_URL
+        sync: false

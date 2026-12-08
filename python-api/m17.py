@@ -2,7 +2,7 @@
 ╔══════════════════════════════════════════════════════════╗
 ║         AI RESUME ANALYZER v3.0 — GROQ EDITION          ║
 ║  - Groq API (replaces Ollama — works for all users)      ║
-║  - Sentence Transformers (replaces TF-IDF)               ║
+║  - MiniLM sentence embeddings via ONNX (fastembed)       ║
 ║  - Expanded Skill DB (100+ skills, categorized)          ║
 ║  - Dynamic Skill Extraction from JD                      ║
 ║  - Robust Name Extraction with fallback regex            ║
@@ -16,7 +16,7 @@ which loads no models and has its own tests (tests/test_text_parsing.py). This f
 loads the models and runs the full analysis.
 
 Requirements:
-    pip install pdfminer.six spacy sentence-transformers groq python-dotenv
+    pip install -r requirements.txt
 
     python -m spacy download en_core_web_sm
 
@@ -33,7 +33,8 @@ import spacy
 from groq import Groq
 from dotenv import load_dotenv
 from pdfminer.high_level import extract_text
-from sentence_transformers import SentenceTransformer, util
+import numpy as np
+from fastembed import TextEmbedding
 
 import text_parsing
 from text_parsing import (  # re-exported: main.py reads SKILL_DB from here
@@ -91,8 +92,17 @@ except OSError as exc:
         "spaCy model 'en_core_web_sm' is not installed. Run: python -m spacy download en_core_web_sm"
     ) from exc
 
-logger.info("Loading Sentence Transformer model (all-MiniLM-L6-v2)...")
-embedder = SentenceTransformer("all-MiniLM-L6-v2")
+# all-MiniLM-L6-v2 run through ONNX Runtime (fastembed) instead of PyTorch: same model and
+# scores, a fraction of the memory, so the API fits on small hosts. The model files are
+# cached in FASTEMBED_CACHE_PATH (default: the system temp folder).
+logger.info("Loading embedding model (all-MiniLM-L6-v2, ONNX)...")
+embedder = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2")
+
+
+def _embed(texts: list) -> np.ndarray:
+    """Unit-length embeddings, one row per text."""
+    vectors = np.array(list(embedder.embed(texts)), dtype=np.float32)
+    return vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12)
 
 
 # ══════════════════════════════════════════════
@@ -118,7 +128,7 @@ def extract_name(text: str) -> str:
 
 
 # ══════════════════════════════════════════════
-#  3. ATS SCORE — SENTENCE TRANSFORMERS
+#  3. ATS SCORE — SENTENCE EMBEDDINGS
 # ══════════════════════════════════════════════
 def _chunks(text: str, size: int = 150) -> list:
     """Split text into ~size-word pieces. MiniLM only reads about 256 tokens at a time,
@@ -129,7 +139,7 @@ def _chunks(text: str, size: int = 150) -> list:
 
 def calculate_ats_score(resume_text: str, jd_text: str) -> float:
     """
-    Semantic ATS score using Sentence Transformers (all-MiniLM-L6-v2).
+    Semantic ATS score using all-MiniLM-L6-v2 sentence embeddings.
 
     Both texts are embedded in chunks. Each chunk of the job description is matched to
     its most similar resume chunk, and the score is the average of those best matches.
@@ -138,14 +148,14 @@ def calculate_ats_score(resume_text: str, jd_text: str) -> float:
     if not resume_text or not jd_text:
         return 0.0
 
-    resume_emb = embedder.encode(_chunks(resume_text), convert_to_tensor=True)
-    jd_emb     = embedder.encode(_chunks(jd_text),     convert_to_tensor=True)
+    resume_emb = _embed(_chunks(resume_text))
+    jd_emb     = _embed(_chunks(jd_text))
 
-    sims  = util.cos_sim(jd_emb, resume_emb)          # [jd_chunks x resume_chunks]
-    best  = sims.max(dim=1).values                    # best resume match per JD chunk
-    score = round(max(0.0, min(1.0, best.mean().item())) * 100, 2)
+    sims  = jd_emb @ resume_emb.T                     # cosine: [jd_chunks x resume_chunks]
+    best  = sims.max(axis=1)                          # best resume match per JD chunk
+    score = round(max(0.0, min(1.0, float(best.mean()))) * 100, 2)
 
-    logger.info(f"✅ ATS Score (Sentence Transformers, chunked): {score}%")
+    logger.info(f"✅ ATS Score (MiniLM embeddings, chunked): {score}%")
     return score
 
 
@@ -289,7 +299,7 @@ def analyze_resume(
         "Skill Gap Analysis":       gap,
         "ATS Score": {
             "Score":  f"{ats_score}%",
-            "Method": "Sentence Transformers (all-MiniLM-L6-v2, chunked)",
+            "Method": "MiniLM sentence embeddings (all-MiniLM-L6-v2, chunked)",
             "Result": ats_label
         },
         "Interview Questions": questions

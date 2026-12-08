@@ -6,7 +6,7 @@ ResuMatch checks a resume against a job description the way an applicant trackin
 
 ## What it does
 
-- **ATS score** – a semantic match between your resume and the job description (Sentence Transformers).
+- **ATS score** – a semantic match between your resume and the job description (MiniLM sentence embeddings).
 - **Skill gap** – matched, missing and bonus skills, plus a skill-match percentage.
 - **Detected profile** – name, email, phone, LinkedIn and the resume sections the scanner found.
 - **Interview questions** – generated from the skills on your resume (Groq API). Without a Groq key you get generic questions instead.
@@ -25,7 +25,7 @@ Only **PDF** resumes can be scanned (5 MB limit).
 |---|---|
 | `client/` | React 19, Vite, Tailwind CSS 4, React Router, Redux Toolkit, Axios, react-hot-toast, html2canvas + jsPDF |
 | `server/` | Node.js, Express 5, MongoDB (Mongoose), JWT in an httpOnly cookie, Multer, express-rate-limit |
-| `python-api/` | FastAPI, spaCy, Sentence Transformers (`all-MiniLM-L6-v2`), pdfminer.six, Groq |
+| `python-api/` | FastAPI, spaCy, fastembed (`all-MiniLM-L6-v2` on ONNX Runtime), pdfminer.six, Groq |
 
 ```
 client/        React app (pages, components, Redux store)
@@ -63,7 +63,7 @@ cp .env.example .env        # then add your GROQ_API_KEY (optional)
 python -m uvicorn main:app --reload --port 8000
 ```
 
-Check it at http://localhost:8000 (health) and http://localhost:8000/docs (API docs). The first start downloads the Sentence Transformers model, so it takes a moment.
+Check it at http://localhost:8000 (health) and http://localhost:8000/docs (API docs). The first start downloads the embedding model (about 90 MB), so it takes a moment.
 
 The resume parsing (skills, sections, name, contact details) is in `text_parsing.py` and has tests that load no models. Run them from `python-api/`:
 
@@ -146,12 +146,21 @@ Open http://localhost:5173.
 
 ## Deploying
 
-- Run the three parts as three services: Python API, Node server, static client build (`npm run build` in `client/`).
-- Start commands: `python -m uvicorn main:app --host 0.0.0.0 --port 8000` and `npm start` (in `server/`).
-- Set `CLIENT_BASE_URL` to the deployed front-end origin and `VITE_API_URL` to the deployed API URL at build time.
-- Set `TRUST_PROXY=1`. If the front end and API are on different sites, also set `COOKIE_SAMESITE=none` and use HTTPS for both.
-- Set the same `INTERNAL_API_KEY` on the Node server and the Python API so the Python service is not open to the internet.
-- Uploaded profile resumes are stored in `server/uploads/`. On hosts with a temporary disk these files disappear on redeploy.
+The repo is set up for free hosting: MongoDB Atlas for the database, Render for the Node server and the Python API, and Vercel for the front end.
+
+1. **MongoDB Atlas:** create a free cluster and a database user, allow access from `0.0.0.0/0`, and copy the connection string.
+2. **Render** (`render.yaml`): New → Blueprint → pick this repo. It creates `resumatch-api` (Docker, from `python-api/Dockerfile`) and `resumatch-server` (Node), generates `JWT_SECRET` and a shared `INTERNAL_API_KEY`, and asks for:
+   - `MONGO_URL`: the Atlas connection string.
+   - `CLIENT_BASE_URL`: the Vercel site URL (fill in after step 3 if you don't know it yet).
+   - `PYTHON_API_URL`: the `resumatch-api` URL shown in the Render dashboard.
+   - `GROQ_API_KEY` (optional).
+3. **Vercel:** import the repo with Root Directory `client`. `client/.env.production` makes the build call `/api/...` on the same site, and `client/vercel.json` forwards those calls to the Render server. If Render gave the server a URL other than `https://resumatch-server.onrender.com`, change it in `client/vercel.json`.
+
+Notes:
+- Sending `/api` through Vercel keeps the login cookie first-party, so browsers that block third-party cookies still log in. If you call the API on another site directly instead, set `COOKIE_SAMESITE=none` and use HTTPS.
+- `TRUST_PROXY=2` is for Vercel → Render (two proxies). Use `1` if the server sits behind one proxy only.
+- Free Render services sleep after about 15 minutes idle, so the first request after that takes up to a minute.
+- Uploaded profile resumes are stored in `server/uploads/`. Render's free disk is temporary, so these files disappear on every redeploy or restart.
 
 ---
 

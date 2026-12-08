@@ -37,7 +37,7 @@ MAX_PDF_BYTES = 5 * 1024 * 1024
 # ─────────────────────────────────────────────
 app = FastAPI(
     title="ResuMatch API",
-    description="Analyzes resumes against job descriptions using Sentence Transformers + Groq AI",
+    description="Analyzes resumes against job descriptions using MiniLM sentence embeddings + Groq AI",
     version="3.0.0"
 )
 
@@ -204,7 +204,7 @@ def get_info():
     Returns information about the models being used.
     """
     return {
-        "ats_model":       "Sentence Transformers — all-MiniLM-L6-v2",
+        "ats_model":       "all-MiniLM-L6-v2 (ONNX, fastembed)",
         "llm_model":       "gpt-oss-120b via Groq API (set GROQ_MODEL to change)",
         "nlp_model":       "spaCy — en_core_web_sm",
         "pdf_extractor":   "pdfminer.six",
