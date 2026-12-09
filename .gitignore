@@ -20,3 +20,5 @@ server/uploads/
 .idea/
 .DS_Store
 .claude/
+paper/
+report/
