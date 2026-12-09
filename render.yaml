@@ -47,6 +47,8 @@ services:
       # The Vercel site, e.g. https://resumatch.vercel.app (no trailing slash).
       - key: CLIENT_BASE_URL
         sync: false
-      # The resumatch-api service's URL, e.g. https://resumatch-api.onrender.com
+      # The resumatch-api service's URL exactly as its Render dashboard shows it, with no
+      # path and no trailing slash, e.g. https://resumatch-api-abcd.onrender.com. Render adds
+      # a suffix when a name is taken: resumatch-api.onrender.com is someone else's service.
       - key: PYTHON_API_URL
         sync: false

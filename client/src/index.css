@@ -26,6 +26,14 @@ html, body {
 body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); }
 
 ::selection { background: #f3c9c1; color: #1c1917; }
+
+/* Text fields draw their own I-beam: ink with a white outline. Some Windows pointer
+   schemes give the system I-beam no contrast against the white fields, so it vanished.
+   The system "text" cursor stays as the fallback. */
+input:not([type="file"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="submit"], [type="button"], [type="reset"], [type="image"]),
+textarea {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='24' viewBox='0 0 16 24'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 2.5h2.5L8 4l1.5-1.5H12M8 4v16M4 21.5h2.5L8 20l1.5 1.5H12' stroke='white' stroke-width='4'/%3E%3Cpath d='M4 2.5h2.5L8 4l1.5-1.5H12M8 4v16M4 21.5h2.5L8 20l1.5 1.5H12' stroke='%231c1917' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E") 8 12, text;
+}
 :focus-visible { outline: 2px solid var(--color-pen); outline-offset: 3px; border-radius: 2px; }
 
 /* Red-pen strokes draw themselves once on load */

@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import FormData from "form-data";
 import { resolveUploadedFile } from "../middleware/UploadMiddleware.js";
-import { postToPython } from "../services/pythonApi.js";
+import { postToPython, isPythonMisrouted } from "../services/pythonApi.js";
 
 const PARSE_TIMEOUT_MS = 30_000;
 
@@ -34,6 +34,9 @@ const parseFailure = (err) => {
   if (status === 401 || status === 403) {
     console.error("Python API rejected the INTERNAL_API_KEY. Check both .env files.");
     return "Your resume could not be read right now, so only your account details were used.";
+  }
+  if (isPythonMisrouted(err)) {
+    return "The resume reader is not reachable, so only your account details were used.";
   }
   if (status && status < 500 && detail) return `Your resume could not be read: ${detail}`;
   if (err.code === "ECONNREFUSED") {

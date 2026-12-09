@@ -1,6 +1,6 @@
 import FormData from "form-data";
 import Analysis from "../models/Analysis.model.js";
-import { postToPython } from "../services/pythonApi.js";
+import { postToPython, isPythonMisrouted } from "../services/pythonApi.js";
 
 const analyzeResume = async (req, res) => {
   try {
@@ -60,6 +60,9 @@ const analyzeResume = async (req, res) => {
     if (status === 401 || status === 403) {
       console.error("Python API rejected the INTERNAL_API_KEY. Check both .env files.");
       return res.status(500).json({ error: "Analysis failed" });
+    }
+    if (isPythonMisrouted(err)) {
+      return res.status(502).json({ error: "The analysis service is not reachable. Please try again later." });
     }
     if (status && status < 500 && detail) {
       return res.status(status).json({ error: String(detail) });
